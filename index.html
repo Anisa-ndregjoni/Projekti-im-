@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloom Café ✿</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --rose:    #e8a4b8;
+      --blush:   #f5d0dc;
+      --cream:   #fdf6f0;
+      --latte:   #c9a07a;
+      --mocha:   #7a4f3a;
+      --soft:    #f9eef3;
+      --accent:  #d4728a;
+      --text:    #3d2b2b;
+      --light:   #fff9fb;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── CURSOR ── */
+    body { cursor: none; }
+    #cursor {
+      width: 14px; height: 14px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease, background 0.2s;
+      mix-blend-mode: multiply;
+    }
+    #cursor.big { transform: translate(-50%,-50%) scale(3.5); background: var(--blush); }
+
+    /* ── FLOATING PETALS ── */
+    .petal {
+      position: fixed;
+      width: 10px; height: 14px;
+      background: radial-gradient(ellipse at 40% 30%, #f9c8d8, #e8a4b8cc);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 0;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0%   { opacity: 0; transform: translateY(-20px) rotate(0deg); }
+      10%  { opacity: 0.7; }
+      90%  { opacity: 0.4; }
+      100% { opacity: 0; transform: translateY(100vh) rotate(360deg) translateX(40px); }
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      padding: 18px 5%;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(253,246,240,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #f0d5de55;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--mocha);
+      letter-spacing: 1px;
+    }
+    .nav-logo span { color: var(--accent); font-style: italic; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--mocha);
+      opacity: 0.7;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--accent); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 5% 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 80% 20%, #f5d0dc55 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 20% 80%, #fde8f066 0%, transparent 60%);
+      z-index: 0;
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 700px; }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--rose);
+      padding: 6px 18px;
+      border-radius: 50px;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 8vw, 6.5rem);
+      line-height: 1.05;
+      color: var(--mocha);
+      opacity: 0;
+      animation: fadeUp 0.9s 0.4s forwards;
+    }
+    .hero h1 em { color: var(--accent); font-style: italic; }
+    .hero p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      line-height: 1.8;
+      color: var(--mocha);
+      opacity: 0.7;
+      margin: 1.5rem 0 2.5rem;
+      animation: fadeUp 0.9s 0.6s forwards;
+      opacity: 0;
+    }
+    .hero-btns {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.8s forwards;
+    }
+    .btn {
+      padding: 14px 34px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: none;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { transform: translateY(-3px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      box-shadow: 0 8px 28px #e8a4b855;
+    }
+    .btn-primary:hover { box-shadow: 0 14px 36px #e8a4b877; }
+    .btn-outline {
+      background: transparent;
+      color: var(--mocha);
+      border: 1.5px solid var(--rose);
+    }
+    .btn-outline:hover { background: var(--blush); }
+
+    /* ── HERO DECO ── */
+    .deco-circle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .dc1 {
+      width: 380px; height: 380px;
+      border: 1px solid #e8a4b833;
+      top: 10%; right: -8%;
+      animation: spin 30s linear infinite;
+    }
+    .dc2 {
+      width: 220px; height: 220px;
+      border: 1px dashed #d4728a44;
+      bottom: 15%; left: -3%;
+      animation: spin 20s linear infinite reverse;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 100px 5%; position: relative; }
+    .section-label {
+      font-size: 0.72rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      color: var(--mocha);
+      margin-bottom: 1rem;
+    }
+    .section-title em { font-style: italic; color: var(--accent); }
+
+    /* ── ABOUT ── */
+    .about {
+      background: var(--soft);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    .about-img {
+      position: relative;
+      height: 480px;
+      border-radius: 12px;
+      overflow: visible;
+    }
+    .about-img-main {
+      width: 85%;
+      height: 100%;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f5d0dc, #c9a07a44);
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 7rem;
+    }
+    .about-img-badge {
+      position: absolute;
+      bottom: -20px; right: 0;
+      background: var(--accent);
+      color: #fff;
+      padding: 20px 26px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 12px 32px #d4728a44;
+    }
+    .about-img-badge strong { display: block; font-size: 2rem; font-family: 'Playfair Display', serif; }
+    .about-img-badge span { font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; }
+    .about-text p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      line-height: 1.9;
+      color: var(--mocha);
+      opacity: 0.8;
+      margin-bottom: 1rem;
+    }
+    .about-stats { display: flex; gap: 2.5rem; margin-top: 2rem; }
+    .stat strong {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      color: var(--accent);
+    }
+    .stat span { font-size: 0.8rem; letter-spacing: 1px; opacity: 0.6; text-transform: uppercase; }
+
+    /* ── MENU ── */
+    .menu { background: var(--cream); }
+    .menu-header { text-align: center; margin-bottom: 4rem; }
+    .menu-tabs {
+      display: flex; justify-content: center; gap: 0.5rem;
+      flex-wrap: wrap; margin-bottom: 3rem;
+    }
+    .tab-btn {
+      padding: 10px 26px;
+      border-radius: 50px;
+      border: 1.5px solid var(--blush);
+      background: transparent;
+      font-size: 0.8rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--mocha);
+      cursor: none;
+      transition: all 0.25s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 6px 20px #d4728a33;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .menu-card {
+      background: var(--light);
+      border-radius: 16px;
+      padding: 28px 24px;
+      border: 1px solid #f0d5de55;
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .menu-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--rose), var(--accent));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .menu-card:hover { transform: translateY(-6px); box-shadow: 0 20px 48px #e8a4b822; }
+    .menu-card:hover::before { opacity: 1; }
+    .card-emoji { font-size: 2.8rem; margin-bottom: 1rem; display: block; }
+    .card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      color: var(--mocha);
+      margin-bottom: 0.4rem;
+    }
+    .card-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      color: var(--mocha);
+      opacity: 0.65;
+      line-height: 1.6;
+      margin-bottom: 1.2rem;
+    }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; }
+    .card-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+    .card-tag {
+      font-size: 0.68rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      background: var(--blush);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 50px;
+    }
+
+    /* ── GALLERY ── */
+    .gallery {
+      background: var(--soft);
+    }
+    .gallery-header { text-align: center; margin-bottom: 3rem; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto;
+      gap: 1rem;
+    }
+    .gal-item {
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 1;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem;
+      transition: transform 0.3s;
+    }
+    .gal-item:hover { transform: scale(1.03); }
+    .gal-item:nth-child(1) { grid-row: span 2; aspect-ratio: auto; background: linear-gradient(135deg,#f5d0dc,#e8c4d0); font-size: 6rem; }
+    .gal-item:nth-child(2) { background: linear-gradient(135deg,#fde8c8,#f5d0b0); }
+    .gal-item:nth-child(3) { background: linear-gradient(135deg,#d4e8f0,#b8d4e8); }
+    .gal-item:nth-child(4) { background: linear-gradient(135deg,#e8f0d4,#d0e8b8); }
+    .gal-item:nth-child(5) { background: linear-gradient(135deg,#f0d4e8,#e8b8d4); }
+
+    /* ── SPECIALS BANNER ── */
+    .specials-banner {
+      background: linear-gradient(135deg, var(--mocha), #5c3428);
+      color: #fff;
+      text-align: center;
+      padding: 80px 5%;
+    }
+    .specials-banner .section-label { color: var(--blush); }
+    .specials-banner .section-title { color: #fff; margin-bottom: 1.5rem; }
+    .specials-banner p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      opacity: 0.8;
+      max-width: 500px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.8;
+    }
+
+    /* ── HOURS ── */
+    .hours {
+      background: var(--cream);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    .hours-list { list-style: none; }
+    .hours-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-bottom: 1px solid #f0d5de66;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+    }
+    .hours-list li span:last-child { color: var(--accent); font-weight: 400; }
+    .hours-list li.today { color: var(--accent); font-weight: 600; }
+    .location-card {
+      background: var(--soft);
+      border-radius: 16px;
+      padding: 2rem;
+      border: 1px solid #f0d5de55;
+    }
+    .location-card .map-placeholder {
+      background: linear-gradient(135deg, var(--blush), #f5e0ea);
+      border-radius: 10px;
+      height: 200px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem;
+      margin-bottom: 1.2rem;
+    }
+    .location-card p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      line-height: 1.7;
+      opacity: 0.75;
+    }
+    .location-card strong { color: var(--mocha); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--mocha);
+      color: rgba(255,255,255,0.8);
+      padding: 50px 5% 30px;
+      text-align: center;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+    .footer-logo span { color: var(--blush); font-style: italic; }
+    footer p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      opacity: 0.6;
+      margin-top: 0.4rem;
+    }
+    .footer-socials { display: flex; gap: 1rem; justify-content: center; margin: 1.5rem 0; }
+    .footer-socials a {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .footer-socials a:hover { background: var(--accent); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 1.5rem;
+      font-size: 0.78rem;
+      opacity: 0.4;
+      letter-spacing: 1px;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .about, .hours { grid-template-columns: 1fr; gap: 3rem; }
+      .about-img { height: 300px; }
+      .gallery-grid { grid-template-columns: repeat(2,1fr); }
+      .gal-item:nth-child(1) { grid-row: span 1; aspect-ratio: 1; }
+      nav { padding: 14px 4%; }
+      .nav-links { gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+
+<!-- Floating Petals -->
+<div class="petal" style="left:10%; animation-duration:8s; animation-delay:0s;"></div>
+<div class="petal" style="left:25%; animation-duration:11s; animation-delay:2s;"></div>
+<div class="petal" style="left:45%; animation-duration:9s; animation-delay:4s;"></div>
+<div class="petal" style="left:65%; animation-duration:13s; animation-delay:1s;"></div>
+<div class="petal" style="left:80%; animation-duration:10s; animation-delay:3s;"></div>
+<div class="petal" style="left:92%; animation-duration:7s; animation-delay:5s;"></div>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-logo">Bloom <span>Café</span> ✿</div>
+  <ul class="nav-links">
+    <li><a href="#about">Rreth nesh</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#gallery">Galeria</a></li>
+    <li><a href="#hours">Orari</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="deco-circle dc1"></div>
+  <div class="deco-circle dc2"></div>
+  <div class="hero-content">
+    <div class="hero-tag">✿ Mirë se vini në Tiranë</div>
+    <h1>Bloom<br><em>Café</em></h1>
+    <p>Ku çdo gllënjkë është një moment poezie.<br>Kafeja jonë, historia jote.</p>
+    <div class="hero-btns">
+      <a href="#menu" class="btn btn-primary">Shiko Menunë</a>
+      <a href="#about" class="btn btn-outline">Na njihni</a>
+    </div>
+  </div>
+</section>
+
+<!-- About -->
+<section class="about" id="about">
+  <div class="about-img reveal">
+    <div class="about-img-main">☕</div>
+    <div class="about-img-badge">
+      <strong>2019</strong>
+      <span>Themeluar</span>
+    </div>
+  </div>
+  <div class="about-text reveal">
+    <p class="section-label">Rreth nesh</p>
+    <h2 class="section-title">Një vend ku koha <em>ndalon</em></h2>
+    <p>Bloom Café u krijua nga dashuria e thellë për kafenë e mirë dhe atmosferën e ngrohtë. Çdo mëngjes fillojmë duke zgjedhur me kujdes kokrrat e kafesë dhe duke bërë pasta të freskëta me duart tona.</p>
+    <p>Ambientet tona janë dizajnuar që të ndihesh si në shtëpi — ngrohësia e dritës, aroma e kafesë, dhe muzika e butë e bëjnë çdo vizitë të paharrueshme.</p>
+    <div class="about-stats">
+      <div class="stat"><strong>50+</strong><span>Pije speciale</span></div>
+      <div class="stat"><strong>1200+</strong><span>Klientë të lumtur</span></div>
+      <div class="stat"><strong>5★</strong><span>Vlerësim mesatar</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Menu -->
+<section class="menu" id="menu">
+  <div class="menu-header reveal">
+    <p class="section-label">Menuja jonë</p>
+    <h2 class="section-title">Shijet që <em>dashurohen</em></h2>
+  </div>
+  <div class="menu-tabs">
+    <button class="tab-btn active" data-cat="all">Të gjitha</button>
+    <button class="tab-btn" data-cat="coffee">☕ Kafe</button>
+    <button class="tab-btn" data-cat="tea">🍵 Çaj</button>
+    <button class="tab-btn" data-cat="sweet">🍰 Ëmbëlsira</button>
+    <button class="tab-btn" data-cat="special">✨ Speciale</button>
+  </div>
+  <div class="menu-grid" id="menuGrid"></div>
+</section>
+
+<!-- Gallery -->
+<section class="gallery" id="gallery">
+  <div class="gallery-header reveal">
+    <p class="section-label">Galeria</p>
+    <h2 class="section-title">Momentet <em>tona</em></h2>
+  </div>
+  <div class="gallery-grid reveal">
+    <div class="gal-item">🌸</div>
+    <div class="gal-item">☕</div>
+    <div class="gal-item">🍰</div>
+    <div class="gal-item">🌿</div>
+    <div class="gal-item">🌷</div>
+  </div>
+</section>
+
+<!-- Specials Banner -->
+<section class="specials-banner">
+  <div class="reveal">
+    <p class="section-label">Oferta e javës</p>
+    <h2 class="section-title">Merr 2, paguaj 1 ✿</h2>
+    <p>Çdo të enjte nga ora 15:00 – 18:00, çdo palë mike paguan vetëm njërën kafe.</p>
+    <a href="#menu" class="btn btn-outline" style="border-color:var(--blush);color:#fff;">Shiko Menunë</a>
+  </div>
+</section>
+
+<!-- Hours -->
+<section class="hours" id="hours">
+  <div class="reveal">
+    <p class="section-label">Orari & Vendndodhja</p>
+    <h2 class="section-title">Gjeni <em>kohën</em> tuaj</h2>
+    <ul class="hours-list">
+      <li><span>E Hënë – E Premte</span><span>08:00 – 22:00</span></li>
+      <li class="today"><span>E Shtunë ✿</span><span>09:00 – 23:00</span></li>
+      <li><span>E Diel</span><span>09:00 – 21:00</span></li>
+    </ul>
+  </div>
+  <div class="location-card reveal">
+    <div class="map-placeholder">📍</div>
+    <p><strong>Adresa:</strong> Rruga e Kavajës, Nr. 22<br>Tiranë, Shqipëri</p>
+    <p style="margin-top:0.8rem;"><strong>Telefon:</strong> +355 69 123 4567</p>
+    <p style="margin-top:0.4rem;"><strong>Email:</strong> hello@bloomcafe.al</p>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">Bloom <span>Café</span></div>
+  <p>Ku çdo moment është special</p>
+  <div class="footer-socials">
+    <a href="#">📷</a>
+    <a href="#">💬</a>
+    <a href="#">🎵</a>
+  </div>
+  <div class="footer-bottom">© 2025 Bloom Café · Tiranë, Shqipëri · Me dashuri ✿</div>
+</footer>
+
+<script>
+  // ── Cursor ──
+  const cur = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX + 'px';
+    cur.style.top  = e.clientY + 'px';
+  });
+  document.querySelectorAll('a,button,.menu-card,.gal-item').forEach(el => {
+    el.addEventListener('mouseenter', () => cur.classList.add('big'));
+    el.addEventListener('mouseleave', () => cur.classList.remove('big'));
+  });
+
+  // ── Reveal on scroll ──
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ── Menu Data ──
+  const menuItems = [
+    { cat:'coffee', emoji:'☕', name:'Espresso Klasik',      desc:'Kafe e fortë, e thjeshtë, e pagabueshme.',   price:'150 L', tag:'Best seller' },
+    { cat:'coffee', emoji:'🥛', name:'Flat White',           desc:'Espresso me qumësht me avull, kremoz.',       price:'280 L', tag:'Favorite' },
+    { cat:'coffee', emoji:'🌸', name:'Rose Latte',           desc:'Latte me shurup trëndafili dhe shkumë e butë.',price:'320 L', tag:'Signature' },
+    { cat:'coffee', emoji:'🍫', name:'Mocha Velvet',         desc:'Çokollatë e zezë e takuar me espresso.',      price:'300 L', tag:'Popullar' },
+    { cat:'coffee', emoji:'🌿', name:'Matcha Latte',         desc:'Matcha japoneze me qumësht bimor.',           price:'350 L', tag:'Healthy' },
+    { cat:'coffee', emoji:'❄️', name:'Cold Brew Tonic',     desc:'Cold brew 24-orësh me tonik dhe akull.',      price:'380 L', tag:'Freskuese' },
+    { cat:'tea',    emoji:'🌺', name:'Çaj Hibiskusi',        desc:'Lule hibiskusi, portokall dhe mjaltë.',        price:'200 L', tag:'Fruty' },
+    { cat:'tea',    emoji:'🍵', name:'Çaj i Gjelbër',        desc:'Çaj japonez Sencha, i butë dhe aromatik.',    price:'180 L', tag:'Classic' },
+    { cat:'tea',    emoji:'🧘', name:'Chai Latte',           desc:'Çaj me erëza, kanellë dhe ginger.',           price:'260 L', tag:'Ngrohës' },
+    { cat:'sweet',  emoji:'🍰', name:'Cheesecake Luleshtrydhe', desc:'Krem i butë me biskota dhe luleshtrydhe freskësh.', price:'350 L', tag:'Bestseller' },
+    { cat:'sweet',  emoji:'🥐', name:'Kroasan me Gjalpë',   desc:'Kroasan francez, i freskët nga furra çdo mëngjes.',price:'180 L', tag:'Mëngjes' },
+    { cat:'sweet',  emoji:'🎂', name:'Torta e Ditëlindjes', desc:'Me dekoracion special — rezervo 24h përpara.', price:'1200 L', tag:'Custom' },
+    { cat:'sweet',  emoji:'🍩', name:'Donut Glazura Roze',  desc:'Donut me glazurë trëndafili dhe granule.',     price:'200 L', tag:'Gjirish' },
+    { cat:'special',emoji:'✨', name:'Bloom Special',        desc:'Espresso, qumësht trëndafili, shkumë vanilje.', price:'420 L', tag:'Signature' },
+    { cat:'special',emoji:'🦋', name:'Butterfly Pea Latte',  desc:'Ngjyrë magjike — luleshtrydhe + qumësht bimor.',price:'400 L', tag:'Instagramable' },
+    { cat:'special',emoji:'🍓', name:'Strawberry Frappé',   desc:'Frappé me luleshtrydhe, krem dhe çokollatë.',  price:'380 L', tag:'Verore' },
+  ];
+
+  function renderMenu(cat) {
+    const grid = document.getElementById('menuGrid');
+    const items = cat === 'all' ? menuItems : menuItems.filter(i => i.cat === cat);
+    grid.innerHTML = '';
+    items.forEach((item, i) => {
+      const card = document.createElement('div');
+      card.className = 'menu-card';
+      card.style.animationDelay = (i * 0.06) + 's';
+      card.innerHTML = `
+        <span class="card-emoji">${item.emoji}</span>
+        <div class="card-name">${item.name}</div>
+        <div class="card-desc">${item.desc}</div>
+        <div class="card-footer">
+          <span class="card-price">${item.price}</span>
+          <span class="card-tag">${item.tag}</span>
+        </div>`;
+      grid.appendChild(card);
+    });
+    // re-observe new cards
+    grid.querySelectorAll('.menu-card').forEach((card, i) => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(20px)';
+      setTimeout(() => {
+        card.style.transition = 'opacity 0.4s ease, transform 0.4s ease, box-shadow 0.3s, background 0.2s';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, i * 60);
+    });
+  }
+
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMenu(btn.dataset.cat);
+    });
+  });
+  renderMenu('all');
+</script>
+</body>
+</html>
